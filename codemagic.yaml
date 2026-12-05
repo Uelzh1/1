@@ -28,10 +28,9 @@ workflows:
         script: |
           set -euo pipefail
           cd ios
+          xcodebuild -version
           xcodebuild -project SmartSGY.xcodeproj -list
-          xcodebuild -project SmartSGY.xcodeproj -target SmartSGY \
-            -configuration Release -sdk iphoneos -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          xcodebuild -project SmartSGY.xcodeproj -target SmartSGY -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
       - name: Package IPA
         script: |
           set -euo pipefail
