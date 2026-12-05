@@ -1,12 +1,10 @@
 name: build-ios-ipa
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
