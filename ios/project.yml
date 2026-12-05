@@ -21,7 +21,8 @@ targets:
         CFBundleDisplayName: 智慧山工院
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBlue
         UIStatusBarStyle: UIStatusBarStyleLightContent
         UIViewControllerBasedStatusBarAppearance: true
         UISupportedInterfaceOrientations:
