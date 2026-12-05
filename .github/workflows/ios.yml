@@ -1,0 +1,46 @@
+name: build-ios-ipa
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare web bundle
+        run: |
+          mkdir -p ios/web
+          rsync -a --delete \
+            --exclude '.git' --exclude '.github' --exclude 'docs' --exclude 'tools' \
+            --exclude 'ios' --exclude 'assets/splash' --exclude '*.zip' \
+            ./ ios/web/
+          test -f ios/web/index.html
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios && xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          cd ios
+          xcodebuild -project SmartSGY.xcodeproj -target SmartSGY \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -50
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/SmartSGY.app Payload/
+          zip -qr SmartSGY-unsigned.ipa Payload
+          ls -lh SmartSGY-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartSGY-unsigned-ipa
+          path: SmartSGY-unsigned.ipa
