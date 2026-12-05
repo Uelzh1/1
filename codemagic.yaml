@@ -30,7 +30,7 @@ workflows:
           cd ios
           xcodebuild -version
           xcodebuild -project SmartSGY.xcodeproj -list
-          xcodebuild -project SmartSGY.xcodeproj -target SmartSGY -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          xcodebuild -project SmartSGY.xcodeproj -scheme SmartSGY -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
       - name: Package IPA
         script: |
           set -euo pipefail
