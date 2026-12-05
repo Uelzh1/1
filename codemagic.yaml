@@ -8,26 +8,36 @@ workflows:
     scripts:
       - name: Prepare web bundle
         script: |
+          set -euo pipefail
           mkdir -p ios/web
           rsync -a --delete \
             --exclude '.git' --exclude '.github' --exclude 'docs' --exclude 'tools' \
             --exclude 'ios' --exclude 'assets/splash' --exclude '*.zip' \
             ./ ios/web/
           test -f ios/web/index.html
+          du -sh ios/web
       - name: Install XcodeGen
         script: brew install xcodegen
       - name: Generate project
-        script: cd ios && xcodegen generate
+        script: |
+          set -euo pipefail
+          cd ios
+          xcodegen generate
+          ls -la
       - name: Build
         script: |
+          set -euo pipefail
           cd ios
+          xcodebuild -project SmartSGY.xcodeproj -list
           xcodebuild -project SmartSGY.xcodeproj -target SmartSGY \
             -configuration Release -sdk iphoneos -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -60
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
       - name: Package IPA
         script: |
+          set -euo pipefail
           mkdir -p Payload
           cp -R ios/build/Build/Products/Release-iphoneos/SmartSGY.app Payload/
           zip -qr SmartSGY-unsigned.ipa Payload
+          ls -lh SmartSGY-unsigned.ipa
     artifacts:
       - SmartSGY-unsigned.ipa
