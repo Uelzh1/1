@@ -1,0 +1,33 @@
+workflows:
+  ios-unsigned:
+    name: Build unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+    scripts:
+      - name: Prepare web bundle
+        script: |
+          mkdir -p ios/web
+          rsync -a --delete \
+            --exclude '.git' --exclude '.github' --exclude 'docs' --exclude 'tools' \
+            --exclude 'ios' --exclude 'assets/splash' --exclude '*.zip' \
+            ./ ios/web/
+          test -f ios/web/index.html
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate project
+        script: cd ios && xcodegen generate
+      - name: Build
+        script: |
+          cd ios
+          xcodebuild -project SmartSGY.xcodeproj -target SmartSGY \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -60
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/SmartSGY.app Payload/
+          zip -qr SmartSGY-unsigned.ipa Payload
+    artifacts:
+      - SmartSGY-unsigned.ipa
