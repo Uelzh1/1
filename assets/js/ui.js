@@ -248,6 +248,15 @@
     var secPart = value.slice(17, 19);
     var withSeconds = !!o.seconds;
     var pad2 = function (n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; };
+    var secOptions = function (cur) {
+      cur = pad2(cur || 0);
+      var out = '';
+      for (var i = 0; i < 60; i++) {
+        var v = pad2(i);
+        out += '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + v + '</option>';
+      }
+      return out;
+    };
     var html =
       '<div class="picker-body">' +
       '<div class="picker-quick">' +
@@ -257,7 +266,7 @@
       '</div>' +
       '<label class="picker-field"><span>日期</span><input type="date" id="pk-date" value="' + datePart + '"></label>' +
       '<label class="picker-field"><span>时间</span><input type="time" id="pk-time" value="' + timePart + '"></label>' +
-      (withSeconds ? '<label class="picker-field"><span>秒</span><input type="number" id="pk-sec" min="0" max="59" step="1" inputmode="numeric" value="' + (secPart || '00') + '"></label>' : '') +
+      (withSeconds ? '<label class="picker-field"><span>秒</span><select id="pk-sec">' + secOptions(secPart) + '</select></label>' : '') +
       '<p class="sheet-note">点击日期或时间可使用系统滚轮选择；时间为 24 小时制' + (withSeconds ? '，秒可单独填写（0-59）' : '') + '。</p>' +
       '</div>';
 
@@ -274,8 +283,7 @@
             if (!d || !t) { ui.toast('请选择完整的日期和时间', 'error'); return false; }
             if (!withSeconds) return d + 'T' + t;
             var secEl = api.body.querySelector('#pk-sec');
-            var sec = parseInt(secEl && secEl.value, 10);
-            if (isNaN(sec) || sec < 0 || sec > 59) { ui.toast('秒需要填写 0-59', 'error'); return false; }
+            var sec = secEl ? secEl.value : '00';
             return d + 'T' + t + ':' + pad2(sec);
           }
         }
