@@ -245,6 +245,9 @@
     var value = o.value || S.isoLocal(new Date());
     var datePart = value.slice(0, 10);
     var timePart = value.slice(11, 16);
+    var secPart = value.slice(17, 19);
+    var withSeconds = !!o.seconds;
+    var pad2 = function (n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; };
     var html =
       '<div class="picker-body">' +
       '<div class="picker-quick">' +
@@ -254,7 +257,8 @@
       '</div>' +
       '<label class="picker-field"><span>日期</span><input type="date" id="pk-date" value="' + datePart + '"></label>' +
       '<label class="picker-field"><span>时间</span><input type="time" id="pk-time" value="' + timePart + '"></label>' +
-      '<p class="sheet-note">点击日期或时间可使用系统滚轮选择；时间为 24 小时制。</p>' +
+      (withSeconds ? '<label class="picker-field"><span>秒</span><input type="number" id="pk-sec" min="0" max="59" step="1" inputmode="numeric" value="' + (secPart || '00') + '"></label>' : '') +
+      '<p class="sheet-note">点击日期或时间可使用系统滚轮选择；时间为 24 小时制' + (withSeconds ? '，秒可单独填写（0-59）' : '') + '。</p>' +
       '</div>';
 
     return sheet({
@@ -268,20 +272,29 @@
             var d = api.body.querySelector('#pk-date').value;
             var t = api.body.querySelector('#pk-time').value;
             if (!d || !t) { ui.toast('请选择完整的日期和时间', 'error'); return false; }
-            return d + 'T' + t;
+            if (!withSeconds) return d + 'T' + t;
+            var secEl = api.body.querySelector('#pk-sec');
+            var sec = parseInt(secEl && secEl.value, 10);
+            if (isNaN(sec) || sec < 0 || sec > 59) { ui.toast('秒需要填写 0-59', 'error'); return false; }
+            return d + 'T' + t + ':' + pad2(sec);
           }
         }
       ],
       onMount: function (api) {
         var dateEl = api.body.querySelector('#pk-date');
         var timeEl = api.body.querySelector('#pk-time');
+        var secEl = api.body.querySelector('#pk-sec');
         Array.prototype.forEach.call(api.body.querySelectorAll('[data-quick]'), function (btn) {
           btn.addEventListener('click', function () {
             var now = new Date();
             var q = btn.getAttribute('data-quick');
             if (q === 'tomorrow') now.setDate(now.getDate() + 1);
-            dateEl.value = S.isoLocal(now).slice(0, 10);
-            if (q === 'now') timeEl.value = S.isoLocal(now).slice(11, 16);
+            var iso = S.isoLocal(now);
+            dateEl.value = iso.slice(0, 10);
+            if (q === 'now') {
+              timeEl.value = iso.slice(11, 16);
+              if (secEl) secEl.value = iso.slice(17, 19);
+            }
           });
         });
       }
