@@ -1,6 +1,6 @@
 ﻿{
   "name": "zhihui-shangongyuan",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "private": true,
   "description": "智慧山工院 · 学工系统请销假 PWA（离线学习演示版）",
   "type": "module",
