@@ -1,6 +1,6 @@
 ﻿/* 智慧山工院 · offline service worker
    Everything is local; the app never calls a network API. */
-const VERSION = 'sgy-v1.9.2';
+const VERSION = 'sgy-v1.9.3';
 const CORE = [
   './',
   './index.html',
