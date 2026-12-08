@@ -155,6 +155,6 @@
     transports: transports,
     locations: locations,
     leaveRules: leaveRules,
-    version: '1.9.1'
+    version: '1.9.2'
   };
 })(window);
