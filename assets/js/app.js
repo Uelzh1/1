@@ -609,7 +609,9 @@
 
       (rec.cancellations || []).forEach(function (c) {
         html += '<div class="sheet-group" style="margin-top:10px"><div class="sheet-note" style="text-align:left;padding:8px 16px 4px">销假记录 ' + esc(c.at) + '</div>';
-        html += rowHtml(addRow('销假申请时间', c.at, function (v) { c.at = v; }), '销假申请时间', c.at);
+        (c.timeline || []).forEach(function (t) {
+          html += rowHtml(addRow(t.who + ' ' + t.act, t.time, function (v) { t.time = v; }), t.who + ' ' + t.act, t.time);
+        });
         html += '</div>';
       });
 
