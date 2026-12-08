@@ -583,6 +583,82 @@
       lastFormKey = 'edit:' + id;
       navigate('sgy/edit/' + id);
     },
+    'slip-edit': function (el) {
+      var id = el.getAttribute('data-id');
+      var rec = S.getLeave(id);
+      if (!rec) return;
+
+      var rows = [];
+      var html = '';
+      var rowHtml = function (i, text, time) {
+        return '<button type="button" class="sheet-row" data-time-row="' + i + '">' +
+          '<span style="flex:1;text-align:left;min-width:0">' + esc(text) + '</span>' +
+          '<span style="color:#8d93a1;font-size:12px;white-space:nowrap;margin-left:8px">' + esc(time) + '</span>' +
+          '</button>';
+      };
+      var addRow = function (text, time, setter) {
+        rows.push({ text: text, time: time, set: setter });
+        return rows.length - 1;
+      };
+
+      html += '<div class="sheet-group"><div class="sheet-note" style="text-align:left;padding:8px 16px 4px">请假审批记录</div>';
+      (rec.timeline || []).forEach(function (t) {
+        html += rowHtml(addRow(t.who + ' ' + t.act, t.time, function (v) { t.time = v; }), t.who + ' ' + t.act, t.time);
+      });
+      html += '</div>';
+
+      (rec.cancellations || []).forEach(function (c) {
+        html += '<div class="sheet-group" style="margin-top:10px"><div class="sheet-note" style="text-align:left;padding:8px 16px 4px">销假记录 ' + esc(c.at) + '</div>';
+        html += rowHtml(addRow('销假申请时间', c.at, function (v) { c.at = v; }), '销假申请时间', c.at);
+        (c.timeline || []).forEach(function (t) {
+          html += rowHtml(addRow(t.who + ' ' + t.act, t.time, function (v) { t.time = v; }), t.who + ' ' + t.act, t.time);
+        });
+        html += '</div>';
+      });
+
+      html += '<div class="sheet-group" style="margin-top:10px">' +
+        '<button type="button" class="sheet-row" id="slip-edit-info">' +
+          '<span style="flex:1;text-align:left">编辑请假信息（事由、联系方式…）</span>' +
+        '</button>' +
+      '</div>';
+
+      U.sheet({
+        title: '编辑记录时间',
+        html: html,
+        buttons: [{ label: '关闭', value: null }],
+        onMount: function (api) {
+          Array.prototype.forEach.call(api.body.querySelectorAll('[data-time-row]'), function (btn) {
+            btn.addEventListener('click', function () {
+              var row = rows[parseInt(btn.getAttribute('data-time-row'), 10)];
+              if (!row) return;
+              U.pickDateTime({
+                title: row.text,
+                value: String(row.time).replace(' ', 'T'),
+                seconds: true
+              }).then(function (v) {
+                if (!v) return;
+                var parts = String(v).split('T');
+                var date = parts[0] || '';
+                var hms = (parts[1] || '00:00:00').split(':');
+                while (hms.length < 3) hms.push('00');
+                row.set(date + ' ' + hms[0] + ':' + hms[1] + ':' + hms[2]);
+                S.save();
+                U.closeSheets();
+                render(currentPath, true);
+                U.toast('时间已更新');
+              });
+            });
+          });
+          var info = api.body.querySelector('#slip-edit-info');
+          if (info) info.addEventListener('click', function () {
+            U.closeSheets();
+            SG.editDraft(id);
+            lastFormKey = 'edit:' + id;
+            navigate('sgy/edit/' + id);
+          });
+        }
+      });
+    },
     'pick-type': function (el) {
       SG.setDraft({ type: el.getAttribute('data-value') });
       render(currentPath, true);
