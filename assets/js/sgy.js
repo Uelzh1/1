@@ -1,4 +1,4 @@
-﻿/* 智慧山工院 · 学工系统（请销假） */
+/* 智慧山工院 · 学工系统（请销假） */
 (function (global) {
   'use strict';
 
@@ -256,7 +256,7 @@
       '</div>' +
       '</div>';
 
-    var editBtn = '<button class="sgy-bar-action" type="button" data-action="edit-leave" data-id="' + esc(rec.id) + '">编辑</button>';
+    var editBtn = '<button class="sgy-bar-action" type="button" data-action="slip-edit" data-id="' + esc(rec.id) + '">编辑</button>';
     return frame(inner, { fab: backFab(), robot: false, action: editBtn });
   };
 
