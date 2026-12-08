@@ -1,0 +1,18 @@
+﻿{
+  "name": "zhihui-shangongyuan",
+  "version": "1.9.1",
+  "private": true,
+  "description": "智慧山工院 · 学工系统请销假 PWA（离线学习演示版）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs 8123",
+    "test": "node tools/test.mjs",
+    "shots": "node tools/shoot.mjs tools/plan.json",
+    "assets": "python tools/make_assets.py && python tools/make_hero.py"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
